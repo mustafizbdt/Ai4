@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Trade - Investment Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #5d0fb9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --background: #0f0c29;
+            --card-bg: #16213e;
+            --text: #e0e0e0;
+            --border: #333355;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        html, body { height: 100%; }
+
+        body {
+            background: linear-gradient(135deg, var(--background), #302b63, #24243e);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(8px);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 18px;
+            text-align: center;
+        }
+
+        .logo { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 10px; }
+        .logo i { font-size: 2.4rem; color: #ffd54a; }
+        .logo h1 { font-size: 1.6rem; font-weight:700; letter-spacing:0.2px; }
+
+        .user-info {
+            display:flex;
+            justify-content:space-between;
+            padding:12px;
+            background: rgba(0,0,0,0.12);
+            border-radius:10px;
+            margin-top:8px;
+            align-items:center;
+        }
+
+        .balance { text-align:center; }
+        .balance small { display:block; font-size:0.8rem; color: rgba(255,255,255,0.8); }
+        .balance-amount { font-size:1.4rem; font-weight:700; color:#ffd54a; }
+
+        .user { text-align:center; font-size:0.95rem; }
+
+        nav {
+            display:flex; justify-content:space-around; background:var(--dark);
+            padding:12px 0; border-bottom:1px solid var(--border);
+        }
+
+        .nav-item {
+            display:flex; flex-direction:column; align-items:center; gap:4px;
+            cursor:pointer; transition:transform .18s ease, background .18s ease;
+            padding:6px 10px; border-radius:10px; color:rgba(255,255,255,0.9);
+            font-size:0.85rem;
+        }
+        .nav-item i { font-size:1.2rem; }
+        .nav-item.active { background: rgba(138,43,226,0.12); transform:translateY(-3px); }
+
+        .content { padding:18px; min-height:420px; }
+
+        .section { display:none; }
+        .section.active { display:block; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .card-title { font-size:1.05rem; margin-bottom:10px; color:var(--primary); display:flex; align-items:center; gap:10px; }
+
+        .task-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+        .task-item:last-child { border-bottom:none; }
+
+        /* BUTTONS */
+        .btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            outline: none;
+            position: relative;
+            z-index: 1;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(90deg, rgba(138,43,226,0.08), rgba(0,204,136,0.06), rgba(138,43,226,0.08));
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .45s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+            border-color: transparent;
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+            animation: border-animation 3s linear infinite;
+        }
+
+        @keyframes border-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* VIP Task styling */
+        .vip-task .task-btn {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+            cursor: not-allowed;
+        }
+
+        .vip-task .task-btn::before {
+            content: 'VIP';
+            font-size: 0.7rem;
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd700;
+            color: #1a1a2e;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .vip-plans { display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px; }
+        .plan-item { background:linear-gradient(135deg,#141229,#16213e); border-radius:10px; padding:12px; border:1px solid var(--border); }
+        .plan-price { font-size:1.3rem; font-weight:700; color:#ffd54a; text-align:center; margin:8px 0; }
+
+        .plan-features { list-style:none; margin:10px 0; padding-left:0; }
+        .plan-features li { padding:6px 0; display:flex; gap:10px; align-items:center; font-size:0.95rem; }
+        .plan-features i { color:var(--success); }
+
+        .plan-btn[disabled] {
+            background: #5d0fb9;
+            color: white;
+            border: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-group { margin-bottom:12px; }
+        .form-group label { display:block; margin-bottom:6px; font-weight:600; font-size:0.95rem; }
+        .form-control {
+            width:100%; padding:10px 12px; background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:0.95rem;
+        }
+        .form-control:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(138,43,226,0.06); }
+
+        footer { text-align:center; padding:14px; background:var(--dark); font-size:0.9rem; color:var(--secondary); }
+
+        .telegram-channel { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; padding:10px; background:var(--primary); border-radius:8px; color:white; text-decoration:none; }
+        .telegram-channel:hover { background:var(--secondary); transform:translateY(-3px); }
+
+        .trc-address { background: rgba(0,0,0,0.16); padding:12px; border-radius:8px; margin:10px 0; word-break:break-all; font-size:0.92rem; font-family:monospace; }
+
+        .copy-btn { margin-top:8px; background:var(--primary); color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+
+        /* Live Chat Styles */
+        .chat-btn {
+            position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: var(--primary);
+            color: white; border-radius: 50%; display:flex; justify-content:center; align-items:center;
+            cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.35); z-index:1000;
+        }
+
+        .chat-container {
+            position: fixed; bottom: 90px; right: 20px; width: 360px; height: 480px; background: var(--card-bg);
+            border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.45); display:none; flex-direction:column; z-index:1000; border:1px solid var(--border);
+        }
+
+        .chat-header { background: linear-gradient(135deg,var(--primary),var(--secondary)); padding:12px; border-top-left-radius:14px; border-top-right-radius:14px; display:flex; align-items:center; justify-content:space-between; color:white; }
+        .chat-messages { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+        .message { padding:10px 12px; border-radius:12px; max-width:85%; word-wrap:break-word; }
+        .message.received { background: rgba(138,43,226,0.12); align-self:flex-start; border-bottom-left-radius:6px; }
+        .message.sent { background: rgba(0,136,204,0.12); align-self:flex-end; border-bottom-right-radius:6px; }
+
+        .chat-input { display:flex; padding:12px; border-top:1px solid var(--border); }
+        .chat-input input { flex:1; padding:10px 12px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:20px; color:var(--text); }
+        .chat-input button { background:var(--primary); color:white; border:none; border-radius:50%; width:40px; height:40px; margin-left:10px; cursor:pointer; }
+
+        /* Screenshot upload */
+        .screenshot-upload {
+            margin:12px 0;
+            border:2px dashed var(--border);
+            border-radius:10px;
+            padding:14px;
+            text-align:center;
+            cursor:pointer;
+            user-select:none;
+        }
+        .screenshot-upload:focus { outline: 2px solid rgba(138,43,226,0.18); }
+
+        .screenshot-preview { margin-top:12px; display:none; text-align:center; }
+        .screenshot-preview img { max-width:100%; border-radius:8px; }
+
+        .deposit-status { margin-top:12px; padding:10px; border-radius:8px; text-align:center; display:none; }
+        .status-pending { background: rgba(255,193,7,0.12); color: var(--warning); }
+        .status-approved { background: rgba(40,167,69,0.12); color: var(--success); }
+
+        .ad-container {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px dashed var(--border);
+            text-align: center;
+        }
+
+        .ad-container p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+        }
+
+        /* Referral specific styles */
+        .referral-link {
+            background: rgba(0,0,0,0.16);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .referral-link input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: monospace;
+            flex-grow: 1;
+            padding-right: 10px;
+            outline: none;
+            user-select: all; /* Make the input content selectable */
+        }
+        .referral-link-container {
+            position: relative;
+        }
+
+        .referral-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .referral-stat-item {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            flex: 1;
+            margin: 0 5px;
+        }
+        .referral-stat-item h4 {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .referral-team-list {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .container { border-radius:0; max-width:100%; }
+            nav { flex-wrap:wrap; gap:6px; padding:10px; }
+            .nav-item { width: 33.33%; }
+            .chat-container { width:94%; right:3%; left:3%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" role="application" aria-label="AI Trade">
+        <header>
+            <div class="logo" aria-hidden="true">
+                <i class="fas fa-robot"></i>
+                <h1>AI Trade</h1>
+            </div>
+
+            <div class="user-info" aria-live="polite">
+                <div class="balance">
+                    <small>Balance</small>
+                    <div class="balance-amount" id="balance-amount">$300.00</div>
+                </div>
+                <div class="user">
+                    <small>User</small>
+                    <div id="user-name"></div>
+                </div>
+            </div>
+        </header>
+
+        <nav role="navigation" aria-label="Main navigation">
+            <div class="nav-item active" data-target="home" tabindex="0">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-target="tasks" tabindex="0">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item" data-target="withdraw" tabindex="0">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Withdraw</span>
+            </div>
+            <div class="nav-item" data-target="deposit" tabindex="0">
+                <i class="fas fa-wallet"></i>
+                <span>Deposit</span>
+            </div>
+            <div class="nav-item" data-target="vip" tabindex="0">
+                <i class="fas fa-crown"></i>
+                <span>VIP</span>
+            </div>
+            <div class="nav-item" data-target="referral" tabindex="0">
+                <i class="fas fa-user-friends"></i>
+                <span>Referral</span>
+            </div>
+        </nav>
+
+        <div class="content">
+            <div class="section active" id="home">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i> Today's Earnings</h3>
+                    <div id="today-earnings" style="font-size:1.8rem; text-align:center; color:#ffd54a;">$0.00</div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-bullhorn"></i> Notice</h3>
+                    <p>New tasks have been added! Complete them now to earn extra income.</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div id="recent-activity">
+                        <div class="task-item">
+                            <div>Sign-up Bonus</div>
+                            <div style="color: var(--success);">+$300.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="tasks" aria-live="polite">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-tasks"></i> Available Tasks</h3>
+                    <p>Unlock VIP plans to get access to more tasks!</p>
+                    <div class="ad-container">
+                        <p>-- Ad Space --</p>
+                    </div>
+
+                    <div id="task-list">
+                        </div>
+
+                    <div class="ad-container">
+                        <p>--Ad Space --</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="withdraw">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Withdraw</h3>
+
+                    <div class="form-group">
+                        <label for="withdraw-amount">Amount ($)</label>
+                        <input type="number" class="form-control" id="withdraw-amount" placeholder="Enter amount" min="1" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="withdraw-address">TRC20 Wallet Address</label>
+                        <input type="text" class="form-control" id="withdraw-address" placeholder="Enter your TRC20 address">
+                    </div>
+
+                    <button class="btn" id="withdraw-request" style="width:100%;">Request Withdrawal</button>
+
+                    <div style="margin-top:16px; padding:14px; background:rgba(0,0,0,0.12); border-radius:10px;">
+                        <h4><i class="fas fa-info-circle"></i> Withdrawal Information</h4>
+                        <p style="font-size:0.9rem; margin-top:10px;">Minimum Withdrawal: $5.00</p>
+                        <p style="font-size:0.9rem;">Processing Time: 24–48 hours</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="deposit">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-wallet"></i> Deposit</h3>
+
+                    <div class="form-group">
+                        <label for="deposit-amount">Amount ($)</label>
+                        <input type="number" class="form-control" id="deposit-amount" placeholder="Enter amount" min="1" step="0.01">
+                    </div>
+
+                    <div class="trc-address" aria-hidden="false">
+                        <p><strong>Our TRC20 Address:</strong></p>
+                        <p id="trc-address">TLa2f4fW44mC3pVahNkyCzLfYSDc5GiYnZ</p>
+                        <button class="copy-btn" id="copy-trc"><i class="fas fa-copy"></i> Copy Address</button>
+                    </div>
+
+                    <div class="screenshot-upload" id="screenshot-upload" role="button" tabindex="0" aria-label="Upload deposit screenshot">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:1.6rem; color:var(--primary);"></i>
+                        <p>Upload Deposit Screenshot</p>
+                        <input type="file" id="screenshot-input" accept="image/*" style="display:none;">
+                    </div>
+
+                    <div class="screenshot-preview" id="screenshot-preview">
+                        <img id="preview-image" src="" alt="Screenshot Preview">
+                        <div style="margin-top:10px;">
+                            <button class="btn" onclick="removeScreenshot()">Remove Screenshot</button>
+                        </div>
+                    </div>
+
+                    <div class="deposit-status status-pending" id="deposit-status" role="status">
+                        <i class="fas fa-clock"></i> Your deposit is pending review
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.12); padding:12px; border-radius:10px; margin:12px 0;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Instructions</h4>
+                        <p style="font-size:0.9rem; margin-top:10px;">1. Send funds to the TRC20 address above</p>
+                        <p style="font-size:0.9rem;">2. Take a screenshot of the transaction</p>
+                        <p style="font-size:0.9rem;">3. Upload the screenshot</p>
+                        <p style="font-size:0.9rem;">4. Wait for admin approval</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction-id">Transaction ID (TXID)</label>
+                        <input type="text" class="form-control" id="transaction-id" placeholder="Enter transaction ID">
+                    </div>
+
+                    <button class="btn" style="width:100%;" id="submit-deposit">Confirm Deposit</button>
+                </div>
+            </div>
+
+            <div class="section" id="vip">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-crown"></i> VIP Plans</h3>
+                    <p>Purchase VIP plans for higher earnings and exclusive benefits.</p>
+
+                    <div class="vip-plans">
+                        <div class="plan-item">
+                            <h4>Basic Plan</h4>
+                            <div class="plan-price">$5</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 5 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.25</li>
+                                <li><i class="fas fa-check"></i> Standard Support</li>
+                            </ul>
+                            <button class="btn plan-btn" data-price="5" data-vip-level="1" style="width:100%;">Buy Now</button>
+                        </div>
+
+                        <div class="plan-item">
+                            <h4>Silver Plan</h4>
+                            <div class="plan-price">$10</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 10 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.35</li>
+                                <li><i class="fas fa-check"></i> Priority Support</li>
+                            </ul>
+                            <button class="btn plan-btn" data-price="10" data-vip-level="2" style="width:100%;">Buy Now</button>
+                        </div>
+
+                        <div class="plan-item">
+                            <h4>Gold Plan</h4>
+                            <div class="plan-price">$20</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 15 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.40</li>
+                                <li><i class="fas fa-check"></i> 24/7 Support</li>
+                            </ul>
+                            <button class="btn plan-btn" data-price="20" data-vip-level="3" style="width:100%;">Buy Now</button>
+                        </div>
+
+                        <div class="plan-item">
+                            <h4>Platinum Plan</h4>
+                            <div class="plan-price">$50</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 10 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.50</li>
+                                <li><i class="fas fa-check"></i> VIP Support</li>
+                            </ul>
+                            <button class="btn plan-btn" data-price="50" data-vip-level="4" style="width:100%;">Buy Now</button>
+                        </div>
+
+                        <div class="plan-item">
+                            <h4>Diamond Plan</h4>
+                            <div class="plan-price">$100</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 10 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.75</li>
+                                <li><i class="fas fa-check"></i> 24/7 VIP Support</li>
+                            </ul>
+                            <button class="btn plan-btn" data-price="100" data-vip-level="5" style="width:100%;">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="referral">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-user-friends"></i> Referral Program</h3>
+                    <p>Share your link to earn commission when friends buy a VIP plan.</p>
+                    
+                    <div class="referral-link-container">
+                        <div class="referral-link">
+                            <input type="text" id="referral-link-input" readonly>
+                            <button class="copy-btn" id="copy-referral"><i class="fas fa-copy"></i></button>
+                        </div>
+                        <p style="font-size:0.75rem; color:rgba(255,255,255,0.7); text-align:right;">Tap to copy link</p>
+                    </div>
+                    
+                    <div class="referral-stats">
+                        <div class="referral-stat-item">
+                            <small>Total Referrals</small>
+                            <h4 id="total-referrals">0</h4>
+                        </div>
+                        <div class="referral-stat-item">
+                            <small>Total Earnings</small>
+                            <h4 id="referral-earnings">$0.00</h4>
+                        </div>
+                    </div>
+
+                    <div class="card-title" style="margin-top:20px;"><i class="fas fa-users"></i> My Team</div>
+                    <div class="referral-team-list">
+                        <p style="font-style:italic;">No referrals yet.</p>
+                        <ul id="referral-team" style="list-style:none; padding:0;"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>AI Trade &copy; 2025. All rights reserved.</p>
+            <a href="http://t.me/doearnbd" class="telegram-channel" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-telegram"></i> Join our Telegram Support Group
+            </a>
+        </footer>
+    </div>
+
+    <div class="chat-btn" id="chat-btn" aria-label="Open live chat" role="button" tabindex="0">
+        <i class="fas fa-comments" aria-hidden="true"></i>
+    </div>
+
+    <div class="chat-container" id="chat-container" aria-hidden="true">
+        <div class="chat-header">
+            <h3>Live Support</h3>
+            <button class="close-chat" id="close-chat" aria-label="Close chat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message received">Hello! How can I help you today?</div>
+            <div class="message sent">I have a question about my deposit.</div>
+            <div class="message received">Please provide your transaction ID and I'll check it for you.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Type your message..." aria-label="Type your message">
+            <button id="send-message" aria-label="Send message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // WARNING: এই কোডটি শুধুমাত্র একটি ডেমো হিসেবে কাজ করে।
+        // এখানে দেখানো সমস্ত আর্থিক লেনদেন শুধুমাত্র ব্রাউজারের মধ্যে ঘটছে এবং এটি সম্পূর্ণ অনিরাপদ।
+        // একজন হ্যাকার সহজেই ব্রাউজার কোড পরিবর্তন করে ব্যালেন্স পরিবর্তন করতে পারে।
+        // একটি বাস্তব অ্যাপ্লিকেশনের জন্য, সমস্ত আর্থিক হিসাব এবং তথ্য একটি সুরক্ষিত সার্ভারে রাখতে হবে।
+
+        // Utility: parse currency strings reliably to cents and back
+        function parseMoneyToCents(str) {
+            const cleaned = String(str).replace(/[^0-9.-]/g, '');
+            const num = Number(cleaned) || 0;
+            return Math.round(num * 100);
+        }
+        function centsToMoney(cents) {
+            return '$' + (cents / 100).toFixed(2);
+        }
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check for referral code in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const referralCode = urlParams.get('ref');
+            
+            // Generate a unique user ID if one doesn't exist
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = generateId();
+                localStorage.setItem('userId', userId);
+            }
+            
+            // Store user data in a central object (simulated database)
+            let allUsers = JSON.parse(localStorage.getItem('allUsers')) || {};
+            
+            let hasReferrer = false;
+            let referrerId = '';
+            
+            if (referralCode && allUsers[referralCode] && referralCode !== userId) {
+                referrerId = referralCode;
+                hasReferrer = true;
+            }
+
+            if (!allUsers[userId]) {
+                allUsers[userId] = {
+                    balanceCents: 30000, // Initial balance
+                    isVIPLevel: 0,
+                    tasksData: [],
+                    lastTaskReset: new Date().toISOString(),
+                    referralEarningsCents: 0,
+                    referrals: [],
+                    referrerId: hasReferrer ? referrerId : null
+                };
+            }
+            localStorage.setItem('allUsers', JSON.stringify(allUsers));
+            
+            // NAVIGATION
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+
+            navItems.forEach(item => {
+                function activate() {
+                    const target = item.getAttribute('data-target');
+                    navItems.forEach(n => n.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    item.classList.add('active');
+                    const el = document.getElementById(target);
+                    if (el) el.classList.add('active');
+                    
+                    if (target === 'referral') {
+                        updateReferralSection();
+                    } else if (target === 'vip') {
+                         updateVIPButtons();
+                    }
+                }
+                item.addEventListener('click', activate);
+                item.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') activate(); });
+            });
+
+            // ELEMENTS FOR BALANCE / EARNINGS
+            const balanceEl = document.getElementById('balance-amount');
+            const earningsEl = document.getElementById('today-earnings');
+            const recentActivityEl = document.getElementById('recent-activity');
+            const taskListEl = document.getElementById('task-list');
+            
+            // Load user data
+            let userData = allUsers[userId];
+            let isVIPLevel = userData.isVIPLevel;
+            let tasksData = userData.tasksData;
+            let lastTaskReset = userData.lastTaskReset;
+            setBalanceCents(userData.balanceCents);
+            
+            // Update the user name with their ID
+            document.getElementById('user-name').textContent = userId.substring(0, 8);
+
+
+            const vipTasks = {
+                1: 5,
+                2: 10,
+                3: 15,
+                4: 10,
+                5: 10
+            };
+
+            function generateTasks() {
+                taskListEl.innerHTML = '';
+                tasksData.length = 0; // Clear previous tasks
+
+                const generalTasks = 5;
+                let totalTasks = generalTasks;
+                for (let i = 1; i <= 5; i++) {
+                    totalTasks += vipTasks[i];
+                }
+
+                for (let i = 1; i <= totalTasks; i++) {
+                    const taskLevel = getTaskVIPLevel(i);
+                    const isTaskVip = taskLevel > 0;
+                    const isUnlocked = isVIPLevel >= taskLevel;
+                    const taskAmount = getTaskAmount(taskLevel);
+                    const taskTitle = getTaskTitle(i);
+
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-item ${isTaskVip && !isUnlocked ? 'vip-task' : ''}`;
+                    taskItem.innerHTML = `
+                        <div>
+                            <div>${taskTitle}</div>
+                            <div style="font-size:0.8rem; color:var(--secondary);">Value: $${taskAmount.toFixed(2)}</div>
+                        </div>
+                        <button class="btn task-btn" data-task-id="${i}" data-amount="${taskAmount.toFixed(2)}" aria-pressed="false" ${isTaskVip && !isUnlocked ? 'disabled' : ''}>
+                            ${isTaskVip && !isUnlocked ? 'Locked' : `$${taskAmount.toFixed(2)}`}
+                        </button>
+                    `;
+                    taskListEl.appendChild(taskItem);
+                    tasksData.push({
+                        id: i,
+                        title: taskTitle,
+                        amount: taskAmount,
+                        completed: false
+                    });
+                }
+                attachTaskListeners();
+                checkAndResetTasks();
+            }
+
+            function getTaskVIPLevel(taskId) {
+                if (taskId <= 5) return 0;
+                
+                const adjustedId = taskId - 5;
+                if (adjustedId <= 5) return 1;
+                if (adjustedId <= 15) return 2;
+                if (adjustedId <= 30) return 3;
+                if (adjustedId <= 40) return 4;
+                if (adjustedId <= 50) return 5;
+                return 0;
+            }
+
+            function getTaskAmount(level) {
+                switch(level) {
+                    case 1: return 0.25;
+                    case 2: return 0.35;
+                    case 3: return 0.40;
+                    case 4: return 0.50;
+                    case 5: return 0.75;
+                    default: return 0.10;
+                }
+            }
+
+            function getTaskTitle(taskId) {
+                const titles = [
+                    "Watch Ad", "Watch Ad", "Watch Ad", "Watch Ad", "Watch Ad",
+                    "Watch Ad", "Like YouTube Video", "Share on Facebook", "Follow on Instagram", "Tweet a Post",
+                    "Join Discord Server", "Write App Review", "Download & Open Game", "Comment on a Blog", "Subscribe to Newsletter",
+                    "Watch 30s Ad", "Complete Survey", "Install & Run App", "Post a Photo", "Create a Reel",
+                    "Follow on TikTok", "Like a Product", "Share a Story", "Vote in a Poll", "Write a Testimonial",
+                    "Leave a G-Maps Review", "Watch 2-min Video", "Follow on X", "Join Subreddit", "Pin on Pinterest",
+                    "Subscribe to Podcast", "Share on WhatsApp", "Leave an Audio Review", "Read an Article", "Fill out a Form",
+                    "Sign up for a Trial", "Refer a Friend", "Create an Account", "Like a Live Stream", "Follow on Twitch",
+                    "Comment on YouTube", "Like 5 FB Pages", "Follow 10 Accounts", "Watch a Webinar", "Join a Forum",
+                    "Write a Detailed Review", "Create a Video", "Make a Purchase", "Submit a Bug Report", "Participate in a Contest",
+                    "Complete a Quiz", "Leave a 5-Star Rating", "Share on LinkedIn", "Subscribe to a Channel", "Join a Community"
+                ];
+                return titles[taskId - 1] || `Task #${taskId}`;
+            }
+
+            function attachTaskListeners() {
+                document.querySelectorAll('.task-btn').forEach(btn => {
+                    btn.onclick = function () {
+                        if (btn.disabled || btn.classList.contains('completed')) {
+                            if (btn.disabled && btn.textContent === 'Locked') {
+                                alert('This is a VIP task. Please purchase a VIP plan to unlock.');
+                            }
+                            return;
+                        }
+
+                        const taskId = parseInt(btn.dataset.taskId);
+                        const amount = parseFloat(btn.dataset.amount) || 0;
+                        const cents = Math.round(amount * 100);
+
+                        const newBalance = getBalanceCents() + cents;
+                        setBalanceCents(newBalance);
+
+                        const newEarnings = getEarningsCents() + cents;
+                        setEarningsCents(newEarnings);
+
+                        const item = document.createElement('div');
+                        item.className = 'task-item';
+                        item.innerHTML = `<div>${btn.closest('.task-item').querySelector('div > div').textContent}</div>
+                                          <div style="color: var(--success);">+${centsToMoney(cents)}</div>`;
+                        recentActivityEl.prepend(item);
+
+                        btn.textContent = 'Completed';
+                        btn.disabled = true;
+                        btn.classList.add('completed');
+                        btn.setAttribute('aria-pressed', 'true');
+
+                        tasksData[taskId - 1].completed = true;
+                        userData.tasksData = tasksData;
+                        allUsers[userId] = userData;
+                        localStorage.setItem('allUsers', JSON.stringify(allUsers));
+
+                        alert('Task completed! Funds have been added to your account.');
+                    };
+                });
+            }
+
+            function checkAndResetTasks() {
+                const now = new Date();
+                const lastReset = new Date(lastTaskReset);
+                const diffHours = Math.abs(now - lastReset) / 36e5;
+
+                if (diffHours >= 24) {
+                    tasksData.forEach(task => task.completed = false);
+                    lastTaskReset = now.toISOString();
+                    userData.tasksData = tasksData;
+                    userData.lastTaskReset = lastTaskReset;
+                    allUsers[userId] = userData;
+                    localStorage.setItem('allUsers', JSON.stringify(allUsers));
+                    updateTaskUI();
+                } else {
+                    const savedTasks = userData.tasksData;
+                    if (savedTasks) {
+                        for (let i = 0; i < savedTasks.length; i++) {
+                            if (savedTasks[i].completed) {
+                                tasksData[i].completed = true;
+                            }
+                        }
+                        updateTaskUI();
+                    }
+                }
+            }
+
+            function updateTaskUI() {
+                tasksData.forEach((task, index) => {
+                    const taskBtn = document.querySelector(`.task-btn[data-task-id="${task.id}"]`);
+                    if (taskBtn) {
+                        if (task.completed) {
+                            taskBtn.textContent = 'Completed';
+                            taskBtn.disabled = true;
+                            taskBtn.classList.add('completed');
+                        } else {
+                            const taskLevel = getTaskVIPLevel(task.id);
+                            const isVip = taskLevel > 0;
+                            const isUnlocked = isVIPLevel >= taskLevel;
+                            taskBtn.disabled = isVip && !isUnlocked;
+                            if (isVip && !isUnlocked) {
+                                taskBtn.textContent = 'Locked';
+                            } else {
+                                taskBtn.textContent = `$${task.amount.toFixed(2)}`;
+                            }
+                        }
+                    }
+                });
+            }
+
+            function getBalanceCents() { return userData.balanceCents; }
+            function setBalanceCents(cents) {
+                userData.balanceCents = cents;
+                balanceEl.textContent = centsToMoney(cents);
+                allUsers[userId] = userData;
+                localStorage.setItem('allUsers', JSON.stringify(allUsers));
+            }
+            function getEarningsCents() { return parseMoneyToCents(earningsEl.textContent); }
+            function setEarningsCents(cents) { earningsEl.textContent = centsToMoney(cents); }
+
+            // PLAN PURCHASES: check balance and deduct
+            const planButtons = document.querySelectorAll('.plan-btn');
+            function updateVIPButtons() {
+                planButtons.forEach(btn => {
+                    const vipLevel = parseInt(btn.dataset.vipLevel);
+                    if (isVIPLevel >= vipLevel) {
+                        btn.textContent = 'Purchased';
+                        btn.disabled = true;
+                    } else {
+                        btn.textContent = 'Buy Now';
+                        btn.disabled = false;
+                    }
+                });
+            }
+            updateVIPButtons();
+
+            planButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const price = parseFloat(btn.dataset.price) || 0;
+                    const priceCents = Math.round(price * 100);
+                    const currentBalance = getBalanceCents();
+                    const vipLevelToPurchase = parseInt(btn.dataset.vipLevel);
+
+                    if (isVIPLevel >= vipLevelToPurchase) {
+                        alert('You have already purchased this VIP plan or a higher one.');
+                        updateVIPButtons();
+                        return;
+                    }
+
+                    if (currentBalance < priceCents) {
+                        alert('Not Enough balance Please deposit');
+                        return;
+                    }
+
+                    setBalanceCents(currentBalance - priceCents);
+                    const planName = btn.closest('.plan-item').querySelector('h4').textContent;
+                    const item = document.createElement('div');
+                    item.className = 'task-item';
+                    item.innerHTML = `<div>Purchased ${planName}</div><div style="color: var(--danger);">-${centsToMoney(priceCents)}</div>`;
+                    recentActivityEl.prepend(item);
+
+                    isVIPLevel = vipLevelToPurchase;
+                    userData.isVIPLevel = isVIPLevel;
+                    allUsers[userId] = userData;
+                    localStorage.setItem('allUsers', JSON.stringify(allUsers));
+                    updateTaskUI();
+                    updateVIPButtons();
+
+                    // Process referral bonus if there's a referrer
+                    if (userData.referrerId) {
+                        let referrerData = allUsers[userData.referrerId];
+                        if (referrerData) {
+                            addReferralBonus(referrerData, priceCents, userId, 1);
+                        }
+                    }
+                    
+                    alert(`${planName} successfully purchased! Your account has been upgraded.`);
+                });
+            });
+            
+            function addReferralBonus(referrerData, purchaseCents, referredId, level) {
+                if (level > 3) return; // Max 3 levels
+                
+                let commissionRate = 0;
+                if (level === 1) commissionRate = 0.05;
+                if (level === 2) commissionRate = 0.03;
+                if (level === 3) commissionRate = 0.01;
+                
+                const bonusCents = Math.round(purchaseCents * commissionRate);
+                
+                referrerData.balanceCents += bonusCents;
+                referrerData.referralEarningsCents = (referrerData.referralEarningsCents || 0) + bonusCents;
+                referrerData.referrals = referrerData.referrals || [];
+                referrerData.referrals.push({
+                    id: referredId,
+                    level: level,
+                    bonusCents: bonusCents,
+                    date: new Date().toISOString()
+                });
+                
+                allUsers[referrerData.userId] = referrerData;
+                localStorage.setItem('allUsers', JSON.stringify(allUsers));
+                
+                // Recursively check for higher-level referrers
+                if (referrerData.referrerId) {
+                    const nextReferrerData = allUsers[referrerData.referrerId];
+                    if (nextReferrerData) {
+                        addReferralBonus(nextReferrerData, purchaseCents, referredId, level + 1);
+                    }
+                }
+            }
+
+
+            // WITHDRAW
+            const withdrawBtn = document.getElementById('withdraw-request');
+            withdrawBtn.addEventListener('click', function () {
+                const amountVal = document.getElementById('withdraw-amount').value;
+                const addressVal = document.getElementById('withdraw-address').value.trim();
+
+                const amountCents = Math.round(Number(amountVal || 0) * 100);
+
+                if (!amountVal || !addressVal) {
+                    alert('Please provide all required information.');
+                    return;
+                }
+                if (isNaN(amountCents) || amountCents <= 0) {
+                    alert('Please enter a valid amount.');
+                    return;
+                }
+                const minWithdrawCents = 500;
+                if (amountCents < minWithdrawCents) {
+                    alert('Minimum withdrawal amount is $5.00');
+                    return;
+                }
+                const currentBalance = getBalanceCents();
+                if (amountCents > currentBalance) {
+                    alert('Insufficient balance for withdrawal.');
+                    return;
+                }
+
+                setBalanceCents(currentBalance - amountCents);
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                item.innerHTML = `<div>Withdrawal</div><div style="color: var(--danger);">-${centsToMoney(amountCents)}</div>`;
+                recentActivityEl.prepend(item);
+
+                alert(`Withdrawal request submitted successfully! ${centsToMoney(amountCents)} will be sent to your TRC20 wallet.`);
+                document.getElementById('withdraw-amount').value = '';
+                document.getElementById('withdraw-address').value = '';
+            });
+
+            // DEPOSIT HANDLING
+            const depositBtn = document.getElementById('submit-deposit');
+            const screenshotInput = document.getElementById('screenshot-input');
+            const screenshotPreview = document.getElementById('screenshot-preview');
+            const previewImage = document.getElementById('preview-image');
+            const depositStatus = document.getElementById('deposit-status');
+
+            depositBtn.addEventListener('click', function () {
+                const amountVal = document.getElementById('deposit-amount').value;
+                const txidVal = document.getElementById('transaction-id').value.trim();
+                const screenshotFile = screenshotInput.files[0];
+
+                if (!amountVal || !txidVal || !screenshotFile) {
+                    alert('Please provide all information and upload a screenshot.');
+                    return;
+                }
+
+                const amountCents = Math.round(Number(amountVal) * 100);
+                if (isNaN(amountCents) || amountCents <= 0) {
+                    alert('Please enter a valid deposit amount.');
+                    return;
+                }
+
+                depositStatus.classList.remove('status-approved');
+                depositStatus.classList.add('status-pending');
+                depositStatus.style.display = 'block';
+                depositStatus.textContent = 'Your deposit is pending review';
+
+                alert(`Deposit request submitted successfully! ${centsToMoney(amountCents)} will be added to your account after admin approval.`);
+
+                document.getElementById('transaction-id').value = '';
+                document.getElementById('deposit-amount').value = '';
+                removeScreenshot();
+            });
+
+            // SCREENSHOT UPLOAD + PREVIEW
+            const screenshotUpload = document.getElementById('screenshot-upload');
+            screenshotUpload.addEventListener('click', () => screenshotInput.click());
+            screenshotUpload.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') screenshotInput.click(); });
+
+            screenshotInput.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImage.src = e.target.result;
+                        screenshotPreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+
+            // COPY TRC ADDRESS -- modern clipboard API with fallback
+            const copyBtn = document.getElementById('copy-trc');
+            copyBtn.addEventListener('click', async function () {
+                const address = document.getElementById('trc-address').textContent.trim();
+                if (!address) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(address);
+                        alert('TRC20 address copied to clipboard!');
+                        return;
+                    } catch (err) {
+                        // fallback below
+                    }
+                }
+                const ta = document.createElement('textarea');
+                ta.value = address;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    alert('TRC20 address copied to clipboard!');
+                } catch (err) {
+                    alert('Unable to copy automatically — please select and copy the address manually.');
+                }
+                ta.remove();
+            });
+
+            // REMOVE SCREENSHOT
+            window.removeScreenshot = function () {
+                screenshotInput.value = '';
+                screenshotPreview.style.display = 'none';
+                previewImage.src = '';
+            };
+
+            // LIVE CHAT UI
+            const chatBtn = document.getElementById('chat-btn');
+            const chatContainer = document.getElementById('chat-container');
+            const closeChat = document.getElementById('close-chat');
+            const chatInput = document.getElementById('chat-input');
+            const sendMessage = document.getElementById('send-message');
+            const chatMessages = document.getElementById('chat-messages');
+
+            chatBtn.addEventListener('click', () => {
+                chatContainer.style.display = 'flex';
+                chatContainer.setAttribute('aria-hidden', 'false');
+            });
+            chatBtn.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { chatContainer.style.display = 'flex'; chatContainer.setAttribute('aria-hidden', 'false'); } });
+
+            closeChat.addEventListener('click', () => {
+                chatContainer.style.display = 'none';
+                chatContainer.setAttribute('aria-hidden', 'true');
+            });
+
+            function addMessage(text, isReceived) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message', isReceived ? 'received' : 'sent');
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            sendMessage.addEventListener('click', () => {
+                const message = chatInput.value.trim();
+                if (!message) return;
+                addMessage(message, false);
+                chatInput.value = '';
+                setTimeout(() => {
+                    addMessage('Thank you for your message. Our support team will get back to you shortly.', true);
+                }, 800);
+            });
+
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage.click();
+            });
+            
+            // Referral Section Functionality
+            const referralLinkInput = document.getElementById('referral-link-input');
+            const copyReferralBtn = document.getElementById('copy-referral');
+            const totalReferralsEl = document.getElementById('total-referrals');
+            const referralEarningsEl = document.getElementById('referral-earnings');
+            const referralTeamList = document.getElementById('referral-team');
+
+            function updateReferralSection() {
+                const currentUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+                const referralLink = `${currentUrl}?ref=${userId}`;
+                referralLinkInput.value = referralLink;
+                
+                const allUsers = JSON.parse(localStorage.getItem('allUsers')) || {};
+                const currentUserData = allUsers[userId];
+                
+                const referrals = currentUserData.referrals || [];
+                let totalEarningsCents = currentUserData.referralEarningsCents || 0;
+                
+                totalReferralsEl.textContent = referrals.length;
+                referralEarningsEl.textContent = centsToMoney(totalEarningsCents);
+                
+                referralTeamList.innerHTML = '';
+                const level1Referrals = referrals.filter(ref => ref.level === 1);
+                
+                if (level1Referrals.length === 0) {
+                    referralTeamList.innerHTML = '<p style="font-style:italic;">No referrals yet.</p>';
+                } else {
+                    level1Referrals.forEach(ref => {
+                        const li = document.createElement('li');
+                        li.className = 'task-item';
+                        li.innerHTML = `
+                            <div>
+                                Referred User (Level ${ref.level})
+                                <small style="display:block; color:rgba(255,255,255,0.6);">ID: ${ref.id.substring(0, 8)}</small>
+                            </div>
+                            <div style="color:var(--success);">+${centsToMoney(ref.bonusCents)}</div>
+                        `;
+                        referralTeamList.appendChild(li);
+                    });
+                }
+            }
+            
+            // --- UPDATED REFERRAL COPY CODE ---
+            copyReferralBtn.addEventListener('click', async function () {
+                const referralLink = referralLinkInput.value;
+                if (!referralLink) return;
+
+                // Use the modern Clipboard API
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(referralLink);
+                        alert('Referral link copied to clipboard!');
+                        return;
+                    } catch (err) {
+                        // Fallback to the old method if the Clipboard API fails
+                        console.error('Failed to copy with Clipboard API, falling back...', err);
+                    }
+                }
+
+                // Fallback: Create a temporary textarea to copy from
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = referralLink;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                tempTextArea.setSelectionRange(0, 99999); // For mobile devices
+                try {
+                    document.execCommand('copy');
+                    alert('Referral link copied to clipboard!');
+                } catch (err) {
+                    console.error('Fallback copy method failed:', err);
+                    alert('Unable to copy automatically. Please select the link and copy it manually.');
+                }
+                document.body.removeChild(tempTextArea);
+            });
+
+
+            // Initial app state
+            generateTasks();
+            updateReferralSection();
+            updateVIPButtons();
+        });
+    </script>
+</body>
+</html>
